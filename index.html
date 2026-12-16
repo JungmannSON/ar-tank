@@ -1,39 +1,388 @@
-Ich habe deine hochgeladene `SkinRenderer 3.html` geprüft. Der Fehler liegt nicht nur an der Oberfläche: **Der Editor hat mehrere technische Brüche zwischen dem exportierten Referenzformat und dem Skin-Import.**
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Skin-Renderer // Neon</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap');
+    :root {
+      --bg: #0a0014; --neon: #ff2d95; --neon2: #ff6ec7; --cyan: #00f0ff;
+      --text: #f0e6ff; --muted: #a88bbf; --success: #00ff9d; --border-dim: #4a1040;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; height: 100dvh; overflow: hidden; font-family: 'Rajdhani', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    body { display: grid; grid-template-columns: 320px 1fr; }
+    #sidebar {
+      background: linear-gradient(180deg, #160024 0%, #0d0018 100%);
+      border-right: 1px solid var(--border-dim); padding: 14px 12px;
+      display: flex; flex-direction: column; gap: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; z-index: 20;
+    }
+    .logo { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--neon); text-shadow: 0 0 14px #ff2d95; }
+    .logo span { color: var(--cyan); }
+    .tagline { font-size: 0.72rem; color: var(--muted); margin-top: -2px; }
+    .step { background: #1a002c; border: 1px solid var(--border-dim); border-radius: 10px; padding: 11px; }
+    .step.active { border-color: var(--neon); box-shadow: 0 0 12px #ff2d9540; }
+    .step.done { border-color: var(--success); }
+    .step-header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--border-dim); color: var(--text); display: flex; align-items: center; justify-content: center; font-family: 'Orbitron', sans-serif; font-size: 0.68rem; font-weight: 600; }
+    .step.active .step-num { background: var(--neon); color: #0a0014; }
+    .step.done .step-num { background: var(--success); color: #0a0014; }
+    .step h2 { font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: 600; }
+    .step p { font-size: 0.74rem; color: var(--muted); line-height: 1.3; margin-bottom: 8px; }
+    button { width: 100%; padding: 12px 10px; border: none; border-radius: 8px; font-family: 'Rajdhani', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.03em; cursor: pointer; text-transform: uppercase; -webkit-user-select: none; user-select: none; }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    .btn-neon { background: linear-gradient(135deg, #ff2d95, #ff6ec7); color: #0a0014; box-shadow: 0 0 12px #ff2d9580; }
+    .btn-cyan { background: linear-gradient(135deg, #00d4e8, #00f0ff); color: #0a0014; box-shadow: 0 0 10px #00f0ff70; }
+    .btn-outline { background: transparent; border: 1px solid var(--border-dim); color: var(--text); }
+    #status { font-size: 0.78rem; padding: 9px 11px; border-radius: 8px; background: #12001c; border: 1px solid var(--border-dim); min-height: 40px; line-height: 1.35; color: var(--muted); }
+    #status.info { border-color: var(--neon); color: var(--neon2); }
+    #status.success { border-color: var(--success); color: var(--success); }
+    #status.error { border-color: #ff4d6a; color: #ff4d6a; }
+    #errorBox { display: none; font-size: 0.7rem; padding: 8px 10px; border-radius: 8px; background: #2a0010; border: 1px solid #ff4d6a; color: #ff8a9a; max-height: 90px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
+    .footer { margin-top: auto; font-size: 0.65rem; color: var(--muted); line-height: 1.35; }
+    .row { display: flex; gap: 6px; margin-top: 6px; }
+    .row button { flex: 1; padding: 9px; font-size: 0.78rem; }
+    #viewport { position: relative; background: #0a0014; overflow: hidden; touch-action: none; }
+    #viewport canvas { display: block; width: 100% !important; height: 100% !important; }
+    #hud { position: absolute; top: 10px; left: 10px; background: rgba(10,0,20,0.88); border: 1px solid var(--border-dim); border-radius: 8px; padding: 8px 12px; font-size: 0.75rem; pointer-events: none; z-index: 10; }
+    #hud strong { font-family: 'Orbitron', sans-serif; color: var(--neon); }
+    #hud .hint { color: var(--muted); font-size: 0.68rem; margin-top: 2px; }
+    #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #0a0014; z-index: 5; font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: var(--neon); letter-spacing: 0.05em; }
+    #loading.hidden { display: none; }
+    input[type="file"] { display: none; }
+    @media (max-width: 768px) {
+      body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+      #sidebar { order: 2; border-right: none; border-top: 1px solid var(--border-dim); max-height: 44vh; padding: 10px 10px 14px; }
+      #viewport { order: 1; min-height: 56vh; }
+    }
+  </style>
+</head>
+<body>
+  <aside id="sidebar">
+    <div>
+      <div class="logo">SKIN<span>RENDER</span></div>
+      <div class="tagline">JSON → LLM → PERSON</div>
+    </div>
+    <div class="step" id="step1">
+      <div class="step-header"><div class="step-num">1</div><h2>Puppe laden</h2></div>
+      <p>Feste 3D-Schaufensterpuppe aktivieren.</p>
+      <button id="btnSelect" class="btn-neon" disabled>Puppe aktivieren</button>
+    </div>
+    <div class="step" id="step2">
+      <div class="step-header"><div class="step-num">2</div><h2>Referenzpaket → LLM</h2></div>
+      <p>Exportiert UV-Layout + Material-Specs für das externe LLM.</p>
+      <button id="btnExport" class="btn-cyan" disabled>Export Referenzpaket</button>
+      <div class="row"><button id="btnExportFigure" class="btn-outline" disabled>Figur-JSON</button></div>
+    </div>
+    <div class="step" id="step3">
+      <div class="step-header"><div class="step-num">3</div><h2>Skin-JSON → Person</h2></div>
+      <p>Vom LLM erzeugte Skin-JSON laden.</p>
+      <button id="btnImport" class="btn-neon" disabled>Skin-JSON laden</button>
+      <input type="file" id="fileInput" accept=".json,application/json" />
+    </div>
+    <div id="status">Lade 3D-Engine…</div>
+    <div id="errorBox"></div>
+    <div class="footer">Workflow: Referenzpaket raus → LLM erzeugt Skin → JSON rein → Person fertig.</div>
+  </aside>
+  <main id="viewport">
+    <div id="loading">LADE MANNEQUIN…</div>
+    <div id="hud">
+      <strong>MANNEQUIN</strong><br>
+      <span id="hudStatus">Initialisiere…</span>
+      <div class="hint">1 Finger drehen · 2 Finger zoomen</div>
+    </div>
+  </main>
 
-Der wichtigste Punkt: Das exportierte UV-Layout ist nicht das tatsächliche UV-Layout des verwendeten Mannequins. Grok bekommt damit falsche Vorgaben. Außerdem erwartet der Renderer beim Import überwiegend Farbangaben, nicht die umfangreichen Textur-Maps, die er laut Workflow verarbeiten soll.&#x20;
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "mannequin": "https://cdn.jsdelivr.net/npm/mannequin-js@5.2.3/src/mannequin.js"
+    }
+  }
+  </script>
+  <script type="module">
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768;
+    const statusEl = document.getElementById('status');
+    const errorBox = document.getElementById('errorBox');
+    const loadingEl = document.getElementById('loading');
+    const hudStatus = document.getElementById('hudStatus');
+    const btnSelect = document.getElementById('btnSelect');
+    const btnExport = document.getElementById('btnExport');
+    const btnExportFigure = document.getElementById('btnExportFigure');
+    const btnImport = document.getElementById('btnImport');
+    const fileInput = document.getElementById('fileInput');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    const container = document.getElementById('viewport');
 
-SkinRenderer 3.html
+    let selected = false, figure = null, currentSkin = null, usingFallback = false;
+    let scene, camera, renderer, controls, ring;
 
+    function setStatus(msg, type = '') { statusEl.textContent = msg; statusEl.className = type; }
+    function showError(msg) {
+      errorBox.style.display = 'block';
+      errorBox.textContent = (errorBox.textContent ? errorBox.textContent + '\n' : '') + msg;
+      console.error(msg);
+    }
+    function markStep(el, state) { el.classList.remove('active', 'done'); if (state) el.classList.add(state); }
 
+    function createFallbackFigure(THREE) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: 0xe8c4a8, roughness: 0.55, metalness: 0.02 });
+      function add(geo, x, y, z, sx=1, sy=1, sz=1) {
+        const m = new THREE.Mesh(geo, mat.clone());
+        m.position.set(x, y, z); m.scale.set(sx, sy, sz); group.add(m); return m;
+      }
+      add(new THREE.CapsuleGeometry(0.18, 0.45, 6, 12), 0, 1.15, 0);
+      add(new THREE.SphereGeometry(0.13, 16, 12), 0, 1.62, 0);
+      add(new THREE.SphereGeometry(0.2, 12, 10), 0, 0.85, 0, 1.1, 0.7, 0.9);
+      add(new THREE.CapsuleGeometry(0.08, 0.5, 4, 8), -0.12, 0.4, 0);
+      add(new THREE.CapsuleGeometry(0.08, 0.5, 4, 8), 0.12, 0.4, 0);
+      add(new THREE.CapsuleGeometry(0.055, 0.4, 4, 8), -0.32, 1.25, 0);
+      add(new THREE.CapsuleGeometry(0.055, 0.4, 4, 8), 0.32, 1.25, 0);
+      return group;
+    }
 
-### **Die konkreten Fehler**
+    async function init() {
+      try {
+        const THREE = await import('three');
+        const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
 
-1\. **UV-Layout erfunden:** Die exportierten Bereiche (`face`, `torso_front`, `arms` usw.) sind frei definierte Rechtecke. Sie werden nicht aus den tatsächlichen UV-Koordinaten des Mannequins ausgelesen.&#x20;
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0014);
+        camera = new THREE.PerspectiveCamera(isMobile ? 42 : 38, 1, 0.1, 50);
+        camera.position.set(0, 1.35, isMobile ? 3.5 : 3.1);
 
-SkinRenderer 3.html
+        renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: isMobile ? 'low-power' : 'high-performance', alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        container.appendChild(renderer.domElement);
 
+        controls = new OrbitControls(camera, renderer.domElement);
+        controls.target.set(0, 0.95, 0);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.minDistance = 1.8;
+        controls.maxDistance = 6;
+        controls.enablePan = !isMobile;
+        controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+        controls.update();
 
+        scene.add(new THREE.AmbientLight(0xffa0d0, 0.55));
+        const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(2.5, 4, 2); scene.add(key);
+        const fill = new THREE.DirectionalLight(0xff2d95, 0.5); fill.position.set(-2.2, 1.8, -1.2); scene.add(fill);
+        const rim = new THREE.DirectionalLight(0x00f0ff, 0.35); rim.position.set(0, 2, -2.5); scene.add(rim);
 
-2\. **Texturen werden nicht verarbeitet:** `applySkin()` liest Farben aus der JSON und färbt Körperteile ein. BaseColor-, Normal-, Roughness- und AO-Maps werden nicht geladen oder angewendet.&#x20;
+        const ground = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32), new THREE.MeshStandardMaterial({ color: 0x12001c, roughness: 0.9, metalness: 0.1 }));
+        ground.rotation.x = -Math.PI / 2; scene.add(ground);
 
-SkinRenderer 3.html
+        ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.18, 48), new THREE.MeshBasicMaterial({ color: 0xff2d95, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
+        ring.rotation.x = -Math.PI / 2; ring.position.y = 0.008; scene.add(ring);
 
+        try {
+          const mannequinMod = await import('mannequin');
+          const Mannequin = mannequinMod.Mannequin || (mannequinMod.default && mannequinMod.default.Mannequin) || mannequinMod.default;
+          if (!Mannequin) throw new Error('Mannequin export not found');
+          figure = new Mannequin(true, 1.70);
+          figure.position.set(0, 0, 0);
+          try {
+            figure.torso.bend = 2; figure.torso.turn = -8;
+            figure.head.turn = -18; figure.head.nod = 4;
+            figure.l_arm.straddle = 12; figure.r_arm.straddle = 18;
+            figure.l_arm.raise = -8; figure.r_arm.raise = 25;
+            figure.l_elbow.bend = 20; figure.r_elbow.bend = 55;
+            figure.l_leg.straddle = 5; figure.r_leg.straddle = 8;
+          } catch(e) {}
+          scene.add(figure);
+          hudStatus.textContent = 'Gender-neutral · Ready';
+          setStatus('3D-Engine bereit. Puppe aktivieren.', 'info');
+        } catch (manErr) {
+          showError('Mannequin fehlgeschlagen: ' + manErr.message);
+          figure = createFallbackFigure(THREE);
+          scene.add(figure);
+          usingFallback = true;
+          hudStatus.textContent = 'Fallback-Figur · Ready';
+          setStatus('Fallback-Figur geladen.', 'info');
+        }
 
+        btnSelect.disabled = false;
+        loadingEl.classList.add('hidden');
 
-3\. **Puppe anklicken funktioniert nicht:** Es gibt keinen Raycaster und keine Pointer-Auswahl auf dem 3D-Modell. Stattdessen aktiviert ein Button die Puppe.&#x20;
+        function onResize() {
+          const w = container.clientWidth, h = container.clientHeight;
+          if (w < 2 || h < 2) return;
+          camera.aspect = w / h; camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        }
+        window.addEventListener('resize', onResize);
+        window.addEventListener('orientationchange', () => setTimeout(onResize, 200));
+        onResize();
 
-SkinRenderer 3.html
+        let last = 0;
+        function animate(t) {
+          requestAnimationFrame(animate);
+          if (isMobile && t - last < 32) return;
+          last = t; controls.update();
+          if (ring) ring.material.opacity = 0.4 + Math.sin(t * 0.0018) * 0.18;
+          renderer.render(scene, camera);
+        }
+        animate(0);
 
+        window.__THREE = THREE; window.__onResize = onResize;
+        window.__renderer = renderer; window.__scene = scene; window.__camera = camera;
+      } catch (err) {
+        loadingEl.textContent = 'FEHLER';
+        showError('Init fehlgeschlagen: ' + err.message);
+        setStatus('3D-Engine konnte nicht starten.', 'error');
+        console.error(err);
+      }
+    }
 
+    btnSelect.addEventListener('click', () => {
+      if (!figure) { setStatus('Keine Figur geladen.', 'error'); return; }
+      selected = true;
+      btnExport.disabled = false; btnExportFigure.disabled = false; btnImport.disabled = false;
+      markStep(step1, 'done'); markStep(step2, 'active');
+      setStatus('Puppe aktiv. Jetzt Referenzpaket exportieren.', 'info');
+      hudStatus.textContent = usingFallback ? 'Fallback · Aktiv' : 'Gender-neutral · Aktiv';
+      figure.traverse(obj => {
+        if (obj.isMesh && obj.material && obj.material.emissive !== undefined) {
+          obj.material.emissive = new window.__THREE.Color(0xff2d95);
+          obj.material.emissiveIntensity = 0.2;
+        }
+      });
+      setTimeout(() => {
+        figure.traverse(obj => {
+          if (obj.isMesh && obj.material && obj.material.emissiveIntensity !== undefined) obj.material.emissiveIntensity = 0;
+        });
+      }, 500);
+    });
 
-4\. **Möglicher Startfehler auf dem iPhone:** Der Renderer lädt Three.js und Mannequin.js über externe ES-Module. Wenn Safari die Module nicht laden kann – etwa wegen des lokalen Dateikontexts oder fehlender Internetverbindung – bleibt die 3D-Ansicht leer. Die verwendete Mannequin-Bibliothek benötigt diese Modulstruktur.&#x20;
+    btnExport.addEventListener('click', () => {
+      if (!selected) return;
+      const pack = {
+        meta: { version: "1.0", type: "skin-reference-package", purpose: "Für externes LLM: Foto + dieses Paket → Skin-JSON", model: usingFallback ? "Fallback-Humanoid" : "Gender-neutral Mannequin 1.70m", timestamp: new Date().toISOString() },
+        uv_layout: { resolution: [2048, 2048], regions: [
+          { id: "face", uv: [0.00, 0.70, 0.30, 1.00], maps: ["albedo","normal","roughness","ao"] },
+          { id: "head_back", uv: [0.30, 0.70, 0.50, 1.00], maps: ["albedo","normal","roughness"] },
+          { id: "torso_front", uv: [0.00, 0.35, 0.35, 0.70], maps: ["albedo","normal","roughness","ao"] },
+          { id: "torso_back", uv: [0.35, 0.35, 0.70, 0.70], maps: ["albedo","normal","roughness","ao"] },
+          { id: "arms", uv: [0.70, 0.35, 1.00, 0.70], maps: ["albedo","normal","roughness"] },
+          { id: "legs", uv: [0.00, 0.00, 0.50, 0.35], maps: ["albedo","normal","roughness"] },
+          { id: "hands_feet", uv: [0.50, 0.00, 0.75, 0.35], maps: ["albedo","normal","roughness"] },
+          { id: "hair", uv: [0.75, 0.00, 1.00, 0.35], maps: ["albedo","normal","roughness","alpha"] }
+        ]},
+        material_slots: {
+          skin_face: { type: "PBR", base_color: "#e8c4a8", roughness: 0.55 },
+          skin_torso: { type: "PBR", base_color: "#e8c4a8", roughness: 0.60 },
+          skin_arms: { type: "PBR", base_color: "#e8c4a8", roughness: 0.58 },
+          skin_legs: { type: "PBR", base_color: "#e8c4a8", roughness: 0.60 },
+          hair: { type: "PBR", base_color: "#c9a06b", roughness: 0.45 },
+          clothing_top: { type: "PBR", base_color: "#1a1a1a", roughness: 0.70 },
+          clothing_bottom: { type: "PBR", base_color: "#1a1a1a", roughness: 0.70 }
+        },
+        instructions: ["Du bekommst dieses Referenzpaket + ein Personenfoto.", "Erzeuge daraus EINE vollständige Skin-JSON.", "Übernimm Hautton, Haarfarbe und Kleidung aus dem Foto.", "Gib nur reines JSON zurück."],
+        expected_output_schema: {
+          skin: { skinTone: "#hex" }, face: { eyeColor: "#hex", lipColor: "#hex" },
+          hair: { color: "#hex", style: "long_ponytail" },
+          clothing: { top: { color: "#hex", type: "string" }, bottom: { color: "#hex", type: "string" } },
+          materials: { skin_face: { base_color: "#hex" }, hair: { base_color: "#hex" }, clothing_top: { base_color: "#hex" }, clothing_bottom: { base_color: "#hex" } }
+        }
+      };
+      downloadJSON(pack, 'referenzpaket_fuer_llm.json');
+      markStep(step2, 'done'); markStep(step3, 'active');
+      setStatus('Referenzpaket exportiert.', 'success');
+    });
 
-[image](https://www.google.com/s2/favicons?domain=https://boytchev.github.io\&sz=32)
+    btnExportFigure.addEventListener('click', () => {
+      if (!selected) return;
+      downloadJSON({
+        character: { name: "LadiesFigur", base: usingFallback ? "fallback-humanoid" : "humanoid",
+          skin: { skinTone: currentSkin?.skin?.skinTone || "#e8c4a8", hairColor: currentSkin?.hair?.color || "#c9a06b",
+            top: { color: currentSkin?.clothing?.top?.color || "#1a1a1a" }, bottom: { color: currentSkin?.clothing?.bottom?.color || "#1a1a1a" } } },
+        meta: { exported: new Date().toISOString(), source: "SkinRenderer" }
+      }, 'figur.json');
+      setStatus('Figur-JSON exportiert.', 'success');
+    });
 
-boytchev.github.io+1
+    btnImport.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      try {
+        const skin = JSON.parse(await file.text());
+        currentSkin = skin; applySkin(skin);
+        markStep(step3, 'done'); setStatus('Person erstellt. Skin angewendet.', 'success');
+        setTimeout(() => { if (window.__onResize) window.__onResize(); }, 100);
+        setTimeout(() => { if (window.__onResize) window.__onResize(); }, 400);
+      } catch (err) {
+        showError('Import-Fehler: ' + err.message); setStatus('Ungültige JSON-Datei.', 'error');
+      }
+      fileInput.value = '';
+    });
 
+    function downloadJSON(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 800);
+    }
 
+    function getColor(...cands) {
+      for (const c of cands) {
+        if (typeof c === 'string' && c.startsWith('#')) return c;
+        if (c && typeof c === 'object') {
+          if (c.base_color) return c.base_color;
+          if (c.color) return c.color;
+          if (c.skinTone) return c.skinTone;
+        }
+      }
+      return null;
+    }
 
-**Mein Fazit:** Das ist kein fertiger Skin-Renderer. Es ist eine 3D-Mannequin-Demo mit einem rudimentären Farbimport. Die entscheidende Textur-Pipeline fehlt.
+    function applySkin(skin) {
+      if (!figure || !window.__THREE) return;
+      const THREE = window.__THREE;
+      const skinTone = getColor(skin.skin?.skinTone, skin.skinTone, skin.materials?.skin_face) || '#e8c4a8';
+      const topCol = getColor(skin.clothing?.top, skin.materials?.clothing_top) || null;
+      const botCol = getColor(skin.clothing?.bottom, skin.materials?.clothing_bottom) || null;
 
-Eine Frage, damit ich den richtigen Fehler behebe: **Was passiert beim Öffnen – bleibt die 3D-Ansicht komplett leer, oder siehst du die Puppe, aber die Buttons bzw. der Skin-Import funktionieren nicht?**
+      figure.traverse(obj => {
+        if (!obj.isMesh) return;
+        try { if (obj.material && obj.material.dispose) obj.material.dispose(); } catch(e) {}
+        obj.material = isMobile
+          ? new THREE.MeshLambertMaterial({ color: new THREE.Color(skinTone), side: THREE.DoubleSide })
+          : new THREE.MeshStandardMaterial({ color: new THREE.Color(skinTone), roughness: 0.55, metalness: 0.02, side: THREE.DoubleSide });
+        obj.material.needsUpdate = true; obj.visible = true;
+      });
+
+      if (!usingFallback) {
+        const map = { head: skinTone, neck: skinTone, torso: topCol || skinTone, pelvis: botCol || skinTone,
+          l_arm: skinTone, r_arm: skinTone, l_elbow: skinTone, r_elbow: skinTone,
+          l_leg: skinTone, r_leg: skinTone, l_knee: skinTone, r_knee: skinTone };
+        Object.entries(map).forEach(([name, hex]) => {
+          const part = figure[name]; if (!part) return;
+          part.traverse(obj => {
+            if (!obj.isMesh) return;
+            try { if (obj.material?.dispose) obj.material.dispose(); } catch(e) {}
+            obj.material = isMobile
+              ? new THREE.MeshLambertMaterial({ color: new THREE.Color(hex), side: THREE.DoubleSide })
+              : new THREE.MeshStandardMaterial({ color: new THREE.Color(hex), roughness: 0.55, metalness: 0.02, side: THREE.DoubleSide });
+            obj.material.needsUpdate = true; obj.visible = true;
+          });
+        });
+      }
+      figure.visible = true;
+      if (window.__renderer) window.__renderer.render(window.__scene, window.__camera);
+    }
+
+    init();
+  </script>
+</body>
+</html>
